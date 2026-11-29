@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}ParcelTrack Lite{% endblock %} | RapidExpress</title>
-  <script>
+  <script nonce="{{ csp_nonce() }}">
     /* Apply the saved light/dark theme before the page draws, to avoid a flash. */
     (function () {
       var t = null;
@@ -116,7 +116,7 @@
 <footer class="site-foot"><p>RapidExpress Sdn. Bhd. Recipient details are only used to deliver parcels.</p></footer>
 {% endif %}
 {% if config.LIVE_RELOAD %}
-<script>
+<script nonce="{{ csp_nonce() }}">
   /* Local development only (python run.py): refresh the page when a file in app/ changes. */
   (function () {
     var last = null;

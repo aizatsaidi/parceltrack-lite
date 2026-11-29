@@ -224,6 +224,25 @@ updating; never run `git clean -fdx` on the server. This update procedure must b
 on the actual server and the HTTPS URL recorded by the task owner before Task 15's live deployment
 acceptance can be marked complete.
 
+### Security headers (fix for the OWASP ZAP findings)
+
+The app itself now sends the security headers ZAP reported as missing (Content-Security-Policy,
+X-Frame-Options, X-Content-Type-Options, Strict-Transport-Security, Referrer-Policy and
+Permissions-Policy); see `app/security_headers.py`. The normal update steps above are enough for
+those. Hiding the Nginx version needs **one extra command, once**, because the server's Nginx file is
+an edited copy that `git pull` does not replace:
+
+```bash
+sudo sed -i 's/# server_tokens off;/server_tokens off;/' /etc/nginx/nginx.conf
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+Check from any computer (should show `server: nginx` with no version, plus the security headers):
+
+```bash
+curl -sI https://YOUR-HOSTNAME/login
+```
+
 ---
 
 ## 2. Daily clean-up of old personal data (Task 16, policy P3)

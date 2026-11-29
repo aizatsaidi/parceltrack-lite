@@ -57,6 +57,10 @@ def create_app():
     db.init_app(app)
     limiter.init_app(app)
     csrf.init_app(app)
+
+    # Security headers on every page (CSP, clickjacking, HSTS...): see security_headers.py
+    from .security_headers import init_security_headers
+    init_security_headers(app)
     login_manager.init_app(app)
     login_manager.login_view = "auth.login"
     login_manager.login_message = "Please log in to continue."
