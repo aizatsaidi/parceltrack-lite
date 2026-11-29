@@ -81,7 +81,7 @@ def create_app():
             return None
         revoked_event = LoginEvent.query.filter(
             LoginEvent.user_id == user.id,
-            LoginEvent.event.in_(("logout", "account_disabled")),
+            LoginEvent.event.in_(("logout", "account_disabled", "password_changed")),
             LoginEvent.id > login_event_id,
         ).first()
         if revoked_event:

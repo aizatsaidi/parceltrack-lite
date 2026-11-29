@@ -88,6 +88,9 @@ def login():
 @auth_bp.route("/register", methods=["GET", "POST"])
 def register():
     """Sellers register themselves. Riders are created by Admin."""
+    if current_user.is_authenticated:
+        return redirect(url_for("home"))
+
     if request.method == "POST":
         name = request.form.get("name", "").strip()
         email = request.form.get("email", "").strip().lower()

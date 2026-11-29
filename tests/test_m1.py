@@ -290,6 +290,40 @@ def test_change_password_validates_current_short_and_confirm_passwords(auth_clie
     assert response.status_code == 302
 
 
+def test_password_change_revokes_other_sessions_but_keeps_current_session(auth_client):
+    client_a, app = auth_client
+    client_b = app.test_client()
+    for client in (client_a, client_b):
+        response = client.post("/login", data={
+            "email": "seller@shop.test", "password": "SellerDemo#2026",
+        })
+        assert response.status_code == 302
+
+    new_password = "ChangedSellerPassword#2026"
+    response = client_a.post("/account/password", data={
+        "current_password": "SellerDemo#2026",
+        "new_password": new_password,
+        "confirm_password": new_password,
+    })
+    assert response.status_code == 302
+    assert client_a.get("/seller/parcels").status_code == 200
+
+    response = client_b.get("/seller/parcels")
+    assert response.status_code == 302
+    assert "/login" in response.headers["Location"]
+
+
+def test_logged_in_user_visiting_register_is_redirected_home(auth_client):
+    client, _ = auth_client
+    client.post("/login", data={
+        "email": "seller@shop.test", "password": "SellerDemo#2026",
+    })
+
+    response = client.get("/register")
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/")
+
+
 def test_password_change_requires_login(auth_client):
     client, _ = auth_client
     response = client.get("/account/password")

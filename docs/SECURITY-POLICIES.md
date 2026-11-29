@@ -51,7 +51,7 @@ cannot force those, so they are marked **Organisational** below, with the system
 | At least 10 characters | Enforced on the server at registration, password change and when the Admin sets a temporary password. | `MIN_PASSWORD_LENGTH = 10` in `app/auth/routes.py` | M1-02 |
 | Stored safely | Passwords are hashed with **Argon2** (a slow, salted algorithm designed for passwords); the real password is never stored. | `app/auth/passwords.py` | `test_SR1_1_password_is_hashed` |
 | Resist guessing | After **5** wrong passwords the account is locked for **15 minutes**, even if the next password is right. The error is always "Invalid email or password." so attackers can't tell which emails exist. | `MAX_FAILED_LOGINS`, `LOCK_MINUTES` in `app/auth/routes.py` | M1-01, M1-03 |
-| Users can change a weak or leaked password | **Change password** page: needs the current password, checks the 10-character rule, and starts a fresh session. The change is logged (`password_changed`). | `app/auth/routes.py` | M1-02 |
+| Users can change a weak or leaked password | **Change password** page: needs the current password, checks the 10-character rule, starts a fresh session, and signs out sessions on other devices. The change is logged (`password_changed`). | `app/auth/routes.py`, `app/__init__.py` | M1-02, Task 22 |
 | Unique to ParcelTrack Lite; report compromise immediately | **Organisational.** Software can't know whether a password is reused elsewhere. The system supports reporting: the user can change their password at once, and the Admin can disable the account (see P5). | – | – |
 
 **Show in the demo:** enter a wrong password 5 times, then the right one: still refused (locked).
