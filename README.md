@@ -116,6 +116,10 @@ at the same time.
 
 ## Security tests
 
+How the project meets the five RapidExpress security policies (P1 to P5), with the code and tests
+for each: **[docs/SECURITY-POLICIES.md](docs/SECURITY-POLICIES.md)**. All test cases:
+[docs/security-test-cases.md](docs/security-test-cases.md).
+
 ```
 pip install pytest
 python -m pytest tests -v
