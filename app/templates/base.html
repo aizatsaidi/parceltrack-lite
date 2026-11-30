@@ -102,7 +102,8 @@
 <header class="public-top">
   {{ brand() }}
   <nav aria-label="Main">
-    <a class="link" href="{{ url_for('parcels.track') }}" {% if here == 'parcels.track' %}aria-current="page"{% endif %}>Track a parcel</a>
+    {# Home and the tracking page already have the big tracking box, so the link is only shown elsewhere #}
+    {% if here not in ('home', 'parcels.track') %}<a class="link" href="{{ url_for('parcels.track') }}">Track<span class="link-long"> a parcel</span></a>{% endif %}
     {{ theme_button() }}
     {% if here != 'auth.login' %}<a class="button button-secondary button-small" href="{{ url_for('auth.login') }}">Log in</a>{% endif %}
   </nav>

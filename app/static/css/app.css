@@ -200,6 +200,14 @@ a:hover { color: var(--primary-hover); text-decoration: underline; text-underlin
 .public-top nav { margin-left: auto; display: flex; align-items: center; gap: .35rem; }
 .public-top nav a.link { color: var(--text-2); font-weight: 520; padding: .5rem .75rem; border-radius: var(--r-sm); }
 .public-top nav a.link:hover, .public-top nav a.link[aria-current="page"] { background: var(--surface-2); color: var(--text); text-decoration: none; }
+/* Phones: keep the top bar on one line */
+.public-top nav a.link, .brand span { white-space: nowrap; }
+@media (max-width: 430px) {
+  .public-top .brand small { display: none; }
+  .public-top nav a.link { padding: .5rem .5rem; }
+  .public-top .link-long { display: none; }     /* "Track a parcel" becomes "Track" */
+}
+@media (max-width: 340px) { .public-top nav a.link { display: none; } }   /* tiny phones: the logo still leads home */
 .public-main { padding: 2.5rem 1rem 4rem; animation: rise .35s ease-out both; }
 .public-main > .wrap { max-width: 1080px; margin: 0 auto; }
 .public-main > .wrap-narrow { max-width: 460px; margin: 0 auto; }
@@ -237,6 +245,18 @@ a:hover { color: var(--primary-hover); text-decoration: underline; text-underlin
 .search-hero .input:focus { box-shadow: none; }
 .search-hero .button { min-height: 48px; padding: 0 1.4rem; }
 @media (max-width: 520px) { .search-hero { flex-direction: column; } }
+/* Tracking page: the home page hero, a little smaller */
+.hero-compact { padding: 2.5rem 1rem 1.5rem; }
+.hero-compact h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); }
+.hero-compact p { margin-bottom: 1.5rem; }
+/* The home hero's dotted background reaches past the screen edges; clip it so phones can't scroll sideways */
+.public-main { overflow-x: clip; }
+.hero-compact::before { inset: -20px 0; }      /* keep the dots inside the content area (not over the sidebar) */
+.hero-compact ~ .card, .hero-compact ~ .notice, .hero-compact ~ p.small, .hero-compact ~ .features-tight {
+  max-width: 820px; margin-left: auto; margin-right: auto;
+}
+.features-tight { margin-top: 1.75rem; }
+@media (max-width: 760px) { .features-tight { grid-template-columns: 1fr; } }
 
 .features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 3rem; }
 .feature { padding: 1.4rem; }

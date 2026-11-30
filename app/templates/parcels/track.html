@@ -1,24 +1,20 @@
 {% extends "base.html" %}
 {% from "_macros.html" import icon, waybill, route, status_badge %}
 {% block title %}Track a parcel{% endblock %}
-{% block wrap_class %}wrap-mid{% endblock %}
-{% block content_class %}content-narrow{% endblock %}
 {% block content %}
-<div class="page-head">
-  <div>
-    <h1>Track a parcel</h1>
-    <p>Status updates as the parcel moves.</p>
-  </div>
-</div>
-
-<form class="inline-form mb-4" method="get">
-  <div class="field-icon">
-    {{ icon("search") }}
-    <label class="visually-hidden" for="tracking_no">Tracking number</label>
-    <input class="input input-mono" id="tracking_no" name="tracking_no" value="{{ tracking_no }}" maxlength="20" placeholder="RX-7KQ2M9XAP4" autocomplete="off" required>
-  </div>
-  <button class="button button-lg">Track</button>
-</form>
+{# Same centred search as the home page, so both pages feel like one site #}
+<section class="hero hero-compact">
+  <h1>Track a parcel</h1>
+  <p>Enter the tracking number from your receipt or the seller's message.</p>
+  <form class="search-hero" method="get">
+    <div class="field-icon">
+      {{ icon("search") }}
+      <label class="visually-hidden" for="tracking_no">Tracking number</label>
+      <input class="input input-mono" id="tracking_no" name="tracking_no" value="{{ tracking_no }}" maxlength="20" placeholder="RX-7KQ2M9XAP4" autocomplete="off" required>
+    </div>
+    <button class="button button-lg">Track parcel</button>
+  </form>
+</section>
 
 {% if not_found %}
   <div class="notice notice-warning" role="status">{{ icon("alert") }}<span>No parcel has that tracking number. Check it against your receipt and try again.</span></div>
@@ -35,5 +31,24 @@
     </div>
   </div>
   <p class="small muted mt-3">{{ icon("shield") }} For privacy, this page never shows the recipient's name, phone or address.</p>
+{% else %}
+  {# Before a search: short help instead of an empty page #}
+  <section class="features features-tight" aria-label="Tracking help">
+    <div class="card feature feature-gold">
+      <div class="chip-icon">{{ icon("search") }}</div>
+      <h3>Find your number</h3>
+      <p>It starts with <span class="mono">RX-</span> and is on your receipt or in the seller's message.</p>
+    </div>
+    <div class="card feature feature-orange">
+      <div class="chip-icon">{{ icon("truck") }}</div>
+      <h3>See every step</h3>
+      <p>Registered, assigned, out for delivery and delivered, each with its date and time.</p>
+    </div>
+    <div class="card feature feature-green">
+      <div class="chip-icon">{{ icon("shield") }}</div>
+      <h3>Private by design</h3>
+      <p>Only the status is shown. Names, phones and addresses are never on this page.</p>
+    </div>
+  </section>
 {% endif %}
 {% endblock %}

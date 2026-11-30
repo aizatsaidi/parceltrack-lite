@@ -3,6 +3,7 @@
 {% block title %}Log in{% endblock %}
 {% block wrap_class %}wrap-narrow{% endblock %}
 {% block content %}
+<a class="back-link" href="{{ url_for('home') }}">{{ icon("arrow-left") }} Back to home</a>
 <div class="card auth-card">
   <div class="chip-icon">{{ icon("lock", "icon-lg") }}</div>
   <h1>Welcome back</h1>
