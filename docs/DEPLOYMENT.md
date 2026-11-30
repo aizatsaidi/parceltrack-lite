@@ -260,14 +260,14 @@ counts and the audit log (P5) still add up. The code is in `app/maintenance.py`.
 
 ```bash
 cd /home/parceltrack/parceltrack-lite
-venv/bin/flask --app app anonymise-old-parcels --dry-run
+sudo -u parceltrack venv/bin/flask --app app anonymise-old-parcels --dry-run
 ```
 
 It prints how many parcels **would** be anonymised. To see what would happen on a future date
 (handy for the demo, because the demo parcels are all new):
 
 ```bash
-venv/bin/flask --app app anonymise-old-parcels --dry-run --as-of 2028-01-01
+sudo -u parceltrack venv/bin/flask --app app anonymise-old-parcels --dry-run --as-of 2028-01-01
 ```
 
 On your own Windows laptop, run them in the project folder with `python -m` in front, because the
@@ -279,10 +279,12 @@ python -m flask --app app anonymise-old-parcels --dry-run --as-of 2028-01-01
 
 ### Run it every night with cron
 
-1. On the server, open the cron table:
+1. On the server, open the cron table **of the `parceltrack` account** (the account that runs the app
+   and is the only one allowed to read `.env`; a job in your own cron table could not read the
+   database settings):
 
    ```bash
-   crontab -e
+   sudo crontab -u parceltrack -e
    ```
 
 2. Add this one line at the bottom (runs every day at 02:15 server time), then save:
@@ -297,7 +299,7 @@ python -m flask --app app anonymise-old-parcels --dry-run --as-of 2028-01-01
 3. Check it is saved:
 
    ```bash
-   crontab -l
+   sudo crontab -u parceltrack -l
    ```
 
 ### Check that it ran
