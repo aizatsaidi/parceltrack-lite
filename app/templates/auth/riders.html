@@ -11,7 +11,8 @@
 
 <section class="card card-pad" id="create-rider">
   <h2 class="card-title">{{ icon("user-plus") }} Create a rider account</h2>
-  <form method="post">
+  {# New-account form: stop the browser auto-filling the admin's own saved login here #}
+  <form method="post" autocomplete="off">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="field">
       <label for="name">Rider name</label>
@@ -19,11 +20,11 @@
     </div>
     <div class="field">
       <label for="email">Email</label>
-      <input class="input" type="email" id="email" name="email" maxlength="120" value="{{ email or '' }}" placeholder="rider@example.com" required>
+      <input class="input" type="email" id="email" name="email" maxlength="120" value="{{ email or '' }}" placeholder="rider@example.com" autocomplete="off" required>
     </div>
     <div class="field">
       <label for="temporary_password">Temporary password</label>
-      <input class="input" type="password" id="temporary_password" name="temporary_password" minlength="10" required aria-describedby="temporary-password-hint">
+      <input class="input" type="password" id="temporary_password" name="temporary_password" minlength="10" required autocomplete="new-password" aria-describedby="temporary-password-hint">
       <p class="hint" id="temporary-password-hint">At least 10 characters. Give this password to the rider securely.</p>
     </div>
     <button class="button">Create rider</button>

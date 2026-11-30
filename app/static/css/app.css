@@ -312,6 +312,18 @@ a:hover { color: var(--primary-hover); text-decoration: underline; text-underlin
   background-repeat: no-repeat; background-position: right .7rem center;
 }
 .input-mono { font-family: var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+/* Show / hide password button (added by app.js to every password box) */
+.pw-field { position: relative; display: block; }
+.pw-field .input { padding-right: 2.9rem; }
+.pw-field input::-ms-reveal, .pw-field input::-ms-clear { display: none; }   /* Edge: avoid a second eye */
+.pw-toggle {
+  position: absolute; right: .35rem; top: 50%; transform: translateY(-50%);
+  width: 34px; height: 34px; display: grid; place-items: center; padding: 0;
+  border: 0; border-radius: var(--r-sm); background: transparent; color: var(--text-3); cursor: pointer;
+}
+.pw-toggle:hover { color: var(--text); background: var(--surface-2); }
+.pw-toggle:focus-visible { outline: none; color: var(--text); box-shadow: 0 0 0 3px var(--ring); }
+.pw-toggle .icon { width: 18px; height: 18px; }
 .input[type="file"] { padding: .45rem .55rem; cursor: pointer; color: var(--text-2); }
 .input[type="file"]::file-selector-button {
   margin-right: .75rem; padding: .5rem .9rem; font: inherit; font-weight: 600; font-size: .875rem;
