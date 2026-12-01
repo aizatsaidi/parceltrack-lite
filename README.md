@@ -75,6 +75,9 @@ specific application host instead of granting access from every host, and use th
 | Rider | ali@rapidexpress.test | RiderAliDemo#2026 | My deliveries |
 | Rider | siti@rapidexpress.test | RiderSitiDemo#2026 | My deliveries |
 
+The demo data already includes three rider updates, so the Admin and the seller start with
+**3 unread notifications** on the bell.
+
 | Tracking number | Status | Rider |
 |---|---|---|
 | `RX-DEMO7KQ2M9`, `RX-DEMOP4T8WZ` | Registered | none yet |
@@ -82,6 +85,37 @@ specific application host instead of granting access from every host, and use th
 | `RX-DEMOB6R2VK` | Assigned | Siti |
 | `RX-DEMOT5W8LC` | Out for Delivery | Ali |
 | `RX-DEMOH2Y6RF` | Delivered | Siti |
+
+---
+
+## What each role can do
+
+| Role | Main features |
+|---|---|
+| **Visitor** | Track a parcel by its tracking number (status only, no personal data). Scanning a parcel's QR code with any phone camera opens the same page |
+| **Seller** | Register parcels, see and search own parcels, print a parcel **label with a QR code and barcode**, and get a **notification bell** when a rider picks up, delivers or fails to deliver one of their parcels |
+| **Rider** | See assigned deliveries, update the status in order (Delivered and Failed need a photo), open a parcel by **scanning its label**: type the number, use a handheld barcode scanner, or tap **Scan with camera** on a phone |
+| **Admin** | Dashboard, assign parcels to riders, manage rider accounts, see every parcel with its full status history and photo, the **notification bell** for all rider updates, and the same scanning tools as riders |
+
+**Parcel labels (Task 25).** The QR code holds only a link to `/p/<tracking number>`. The server
+decides where that link goes: the owning seller, the assigned rider and the Admin open their own
+page for the parcel; everyone else sees the public status only. A logged-in rider or seller who
+scans someone else's parcel is told "This parcel isn't assigned to you". Opening a link or scanning
+never changes a status.
+
+**Scan with camera (Task 26).** On a phone this opens the back camera; on a laptop it opens the file
+picker, so choose a photo or screenshot of the label. The photo is checked like a delivery photo and
+never saved. Only an `RX-` tracking number is taken from the code, and a QR code that points to
+another website is refused with a warning (protection against fake stickers).
+
+**Notifications (Task 26).** The bell in the top bar shows unread rider updates and checks for new ones
+every 15 seconds; Admin and seller pages also refresh by themselves. Tap a notification to open the
+parcel and mark it as read, or use **Mark all as read**. Sellers only see their own parcels, and the
+background check does not keep anyone logged in past the 30-minute idle timeout.
+
+> **Live server note:** the app's MySQL account cannot create tables (least privilege), so a new
+> table such as `notification_reads` is created once by the server admin before restarting. See
+> [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Laptops using SQLite create it automatically.
 
 ---
 
@@ -94,9 +128,11 @@ A task closes by itself when its work is merged with `Closes #<number>` in the p
 
 | Who | Tasks | Group tasks they lead |
 |---|---|---|
-| **Aizat** | 6, 9, 12, 14, 19 | 1 (design, done), 2 (automatic tests), 16 (delete old data, P3) |
-| **Aqil** | 4, 7, 10, 13, 17 | 20 (security test case document) |
-| **Syabil** | 5, 8, 11, 18 | 3 (MySQL), 15 (deploy online with HTTPS) |
+| **Aizat** | 6, 9, 12, 14, 19, 25 (QR labels), 26 (notifications, scan with camera) | 1 (design), 2 (automatic tests), 16 (delete old data, P3) |
+| **Aqil** | 4, 7, 10, 13, 17, 22 (sign out other devices) | 20 (security test case document), 24 (OWASP ZAP re-run) |
+| **Syabil** | 5, 8, 11, 18 | 3 (MySQL), 15 (deploy online with HTTPS), 23 (update the live server) |
+
+All 26 tasks are finished and closed.
 
 Do your tasks in number order. Tasks next to each other belong to different people, so you can all work
 at the same time.
@@ -140,7 +176,7 @@ a local-only demo loses 5 marks). For your own module:
 2. **Show attacks failing** (rubric 4 asks for failed attack attempts), for example:
    - **Aqil:** SQL injection in the email box, a short password, 5 wrong passwords then lockout, a Seller opening an admin page
    - **Syabil:** SQL injection in search, a script in the address, another seller's parcel ID in the URL, a guessed tracking number, too many lookups
-   - **Aizat:** uploading `shell.php` or `shell.php.jpg`, an oversized image, a made-up status value, a rider opening another rider's parcel (try `/rider/parcels/4` as Ali: **403**)
+   - **Aizat:** uploading `shell.php` or `shell.php.jpg`, an oversized image, a made-up status value, a rider opening another rider's parcel (try `/rider/parcels/4` as Ali: **403**), Siti scanning Ali's QR code (public status only, "isn't assigned to you"), a QR code pointing to another website (refused), another seller seeing no notifications
 3. **Show the evidence:** the log or status history entry the action created.
 4. **Explain your own code** and answer questions: where the check happens, and which threat or policy it stops.
 
@@ -171,7 +207,7 @@ get the top-bar layout. Theme colours are teal, green and gold; don't use blue o
 
 | Macro | Use it for |
 |---|---|
-| `{{ icon("truck") }}` | Icons: package, truck, dashboard, search, plus, user, user-plus, phone, pin, weight, clock, check, check-circle, x, alert, info, shield, lock, store, inbox, list, arrow-left, chevron-right, logout, menu, sun, moon |
+| `{{ icon("truck") }}` | Icons: package, truck, dashboard, search, plus, user, user-plus, phone, pin, weight, clock, check, check-circle, x, alert, info, shield, lock, store, inbox, list, arrow-left, chevron-right, logout, menu, sun, moon, bell, camera |
 | `{{ status_badge(parcel.status) }}` | Every status shown anywhere: coloured pill that always includes the word |
 | `{{ waybill(parcel.tracking_no) }}` | Every tracking number. `large=true, sub="…"` for page headers |
 | `{{ route(events) }}` | Status timeline with progress bar. `events` = list of `(status, datetime)`, oldest first |

@@ -2,7 +2,7 @@
 
 ## Automated verification status
 
-Fresh run on 1 Dec 2026: `python -m pytest tests -q` — **206 passed in 111.39s** (project dependencies installed from `requirements.txt`).
+Fresh run on 1 Dec 2026 (after Tasks 25 and 26): `python -m pytest tests -q` — **262 passed in 171.68s** (project dependencies installed from `requirements.txt`).
 
 | ID | Attack or input | Steps | Expected result | Actual result | Pass/fail | Owner |
 |---|---|---|---|---|---|---|
@@ -31,15 +31,17 @@ All records used in these tests are fake demo data; the tests use a temporary SQ
 
 # Module 3 security test cases (Delivery Update and Admin Dashboard)
 
-**Owner:** Aizat · Previously recorded full-suite result: **150 passed**.
-Module 3 and policy P3 have **100 automated tests** in `tests/test_m3.py`, `tests/test_p3.py` and the
-`SR3` tests in `tests/test_security.py`. All data used is fake demo data from `app/seed.py`.
+**Owner:** Aizat · Full-suite result on 1 Dec 2026: **262 passed**.
+Module 3 and policy P3 have **199 automated tests** in `tests/test_m3.py`, `tests/test_p3.py`,
+`tests/test_labels.py` (Task 25), `tests/test_notifications.py` (Task 26) and the `SR3` tests in
+`tests/test_security.py`. All data used is fake demo data from `app/seed.py`.
 
-**13 input types tested:** malicious file uploads, oversized files, fake or broken images, made-up
+**14 input types tested:** malicious file uploads, oversized files, fake or broken images, made-up
 status values, skipped or backward status steps, changed IDs in the URL, tampered form fields,
 missing CSRF tokens, scripts in stored text (XSS), path tricks (`../`), wrong-role access,
-logged-out access, and scanned or typed tracking numbers (QR code, barcode, Scan box; Task 25,
-`tests/test_labels.py`).
+logged-out access, scanned or typed tracking numbers (QR code, barcode, Scan box; Task 25,
+`tests/test_labels.py`), and label photos with fake or foreign QR codes (Scan with camera; Task 26,
+`tests/test_notifications.py`).
 
 | ID | Attack or input | Steps | Expected result | Actual result | Pass/fail | Owner |
 |---|---|---|---|---|---|---|
