@@ -571,6 +571,21 @@ a:hover { color: var(--primary-hover); text-decoration: underline; text-underlin
 .activity .what { font-size: .85rem; line-height: 1.45; }
 .activity .what .mono { font-weight: 600; font-size: .8rem; }
 .activity .meta { font-size: .75rem; color: var(--text-3); margin-top: .1rem; }
+/* Parcel status history: a line joins the steps (oldest at the top), newest tagged "Latest" */
+.activity-timeline li { position: relative; border-bottom: 0; }
+.activity-timeline li:not(:last-child)::before {
+  content: ""; position: absolute; left: 14px; width: 2px; top: calc(.7rem + 34px); bottom: calc(-.7rem + 7px);
+  border-radius: 2px; background: var(--border-strong, var(--border));
+}
+.activity-timeline li:first-child:not(:last-child)::before { top: 34px; }
+/* Small arrow at the end of each line, pointing down to the next (newer) step */
+.activity-timeline li:not(:last-child)::after {
+  content: ""; position: absolute; left: 10px; bottom: calc(-.7rem + 1px);
+  border-left: 5px solid transparent; border-right: 5px solid transparent;
+  border-top: 7px solid var(--border-strong, var(--border));
+}
+.latest-tag { display: inline-block; margin-left: .35rem; padding: .05rem .45rem; border-radius: 999px; vertical-align: 1px;
+  font-size: .68rem; font-weight: 600; color: var(--primary); background: var(--primary-soft); border: 1px solid var(--ring); }
 .dot-registered { background: var(--st-registered-bg); color: var(--st-registered); }
 .dot-assigned { background: var(--st-assigned-bg); color: var(--st-assigned); }
 .dot-out-for-delivery { background: var(--st-out-bg); color: var(--st-out); }

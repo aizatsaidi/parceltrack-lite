@@ -35,14 +35,15 @@
 
 {# Every change from the status_history audit log (P5), oldest first, with who and when #}
 <div class="card card-pad">
-  <h2 class="card-title">{{ icon("list") }} Status history <span class="ms-auto small muted fw-normal">{{ changes|length }} change{{ '' if changes|length == 1 else 's' }}</span></h2>
+  <h2 class="card-title">{{ icon("list") }} Status history <span class="ms-auto small muted fw-normal">{{ changes|length }} change{{ '' if changes|length == 1 else 's' }} · oldest first</span></h2>
   {% set DOT_ICONS = {"Registered": "package", "Assigned": "user", "Out for Delivery": "truck", "Delivered": "check", "Failed": "x"} %}
-  <ol class="activity">
+  {# Read top to bottom: the line joins the steps, and the newest change is tagged "Latest" #}
+  <ol class="activity activity-timeline">
     {% for c in changes %}
       <li>
         <span class="dot dot-{{ c.new|lower|replace(' ', '-') }}">{{ icon(DOT_ICONS.get(c.new, "package")) }}</span>
         <div>
-          <div class="what">{{ "Registered" if not c.old else "Moved to " ~ c.new }}</div>
+          <div class="what">{{ "Registered" if not c.old else "Moved to " ~ c.new }}{% if loop.last %} <span class="latest-tag">Latest</span>{% endif %}</div>
           <div class="meta">by {{ c.by }}, {{ c.when|myt('%d %b %Y, %H:%M') }}</div>
         </div>
       </li>
