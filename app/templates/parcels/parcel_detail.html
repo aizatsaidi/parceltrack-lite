@@ -11,6 +11,8 @@
   </div>
 </div>
 
+{% include "delivery/_label_card.html" %}
+
 <div class="card mb-4">
   <div class="card-head">
     {{ waybill(parcel.tracking_no, large=true, sub="Tracking number") }}
@@ -30,7 +32,6 @@
   </div>
 </div>
 
-{% include "delivery/_label_card.html" %}
 
 <div class="card">
   <div class="card-head"><h2 class="card-title">{{ icon("list") }} Status history</h2></div>

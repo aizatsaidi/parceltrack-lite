@@ -737,13 +737,26 @@ body { background: var(--mesh), var(--bg); background-attachment: fixed; }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
 
 /* ---------- Task 25: parcel label, label card and scan box ---------- */
-.card.label-card { display: flex; flex-direction: row; gap: 1.1rem; align-items: center; }
-.label-card-qr { flex: none; width: 104px; height: 104px; border-radius: 10px; background: #fff;
-  border: 1px solid var(--border); padding: 4px; }
+.card.label-card {
+  display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 1.1rem; align-items: center;
+  flex-direction: row; padding: 1rem 1.15rem; margin-bottom: 1.25rem;
+}
+.label-card-qr { width: 112px; height: 112px; border-radius: 10px; background: #fff; border: 1px solid var(--border); padding: 5px; }
+.label-card-main { display: grid; gap: .35rem; min-width: 0; }
+.label-card-barcode { width: 100%; max-width: 420px; height: 58px; object-fit: fill; background: #fff;
+  border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; }
+.label-card-number { font-size: 1.05rem; font-weight: 600; letter-spacing: .08em; }
+.label-card-foot { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+@media (max-width: 520px) {
+  .card.label-card { grid-template-columns: 88px minmax(0, 1fr); gap: .8rem; padding: .85rem; }
+  .label-card-qr { width: 88px; height: 88px; padding: 4px; }
+  .label-card-barcode { height: 46px; padding: 4px 5px; }
+  .label-card-number { font-size: .9rem; }
+  .label-card-foot .small { display: none; }
+}
 .scan-box { margin-bottom: 1.25rem; }
 .scan-box .scan-label { display: flex; align-items: center; gap: .45rem; font-weight: 600; margin-bottom: .55rem; }
 .scan-box .inline-form .input { flex: 1; min-width: 0; }
-@media (max-width: 520px) { .card.label-card { flex-direction: column; align-items: flex-start; } }
 
 .label-page { background: var(--surface-2); min-height: 100vh; padding: 1.5rem 1rem 3rem; color: #0f172a; }
 .label-actions { display: flex; justify-content: center; gap: .6rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
