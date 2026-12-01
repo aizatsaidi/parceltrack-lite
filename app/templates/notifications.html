@@ -8,7 +8,7 @@
 <div class="page-head">
   <div>
     <h1>Notifications</h1>
-    <p>Updates from riders: picked up, delivered or failed. This page refreshes by itself when a new one arrives.</p>
+    <p>Updates from riders: picked up, delivered or failed. Tap one to open the parcel; it then counts as read. This page refreshes by itself when a new one arrives.</p>
   </div>
   {% if unread %}
     <form method="post" action="{{ url_for('notifications.mark_read') }}">
@@ -31,10 +31,16 @@
       {% for n in items %}
         <li class="notif {{ 'notif-unread' if n.unread }} notif-{{ n.status|lower|replace(' ', '-') }}">
           <span class="dot dot-{{ n.status|lower|replace(' ', '-') }}">{{ icon(DOT_ICONS.get(n.status, "package")) }}</span>
-          <a class="notif-body text-reset text-decoration-none" href="{{ n.link }}">
-            <span class="notif-what">{{ n.rider }} {{ WORDS.get(n.status, n.status) }} {{ waybill(n.tracking_no, small=true) }}</span>
-            <span class="notif-meta">{{ status_badge(n.status) }} {{ n.when|myt('%d %b %Y, %H:%M') }}{% if n.unread %} <span class="latest-tag">New</span>{% endif %}</span>
-          </a>
+          {# Tapping marks this one as read and opens the parcel. A small form (POST + CSRF),
+             because only POST may change data; the server picks the page to open. #}
+          <form method="post" action="{{ url_for('notifications.open_notification', history_id=n.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="notif-body">
+              <span class="notif-what">{{ n.rider }} {{ WORDS.get(n.status, n.status) }} {{ waybill(n.tracking_no, small=true) }}</span>
+              <span class="notif-meta">{{ status_badge(n.status) }} {{ n.when|myt('%d %b %Y, %H:%M') }}{% if n.unread %} <span class="latest-tag">New</span>{% endif %}</span>
+              <span class="visually-hidden">{{ "Unread. " if n.unread }}Open parcel</span>
+            </button>
+          </form>
           {{ icon("chevron-right", "notif-go") }}
         </li>
       {% endfor %}

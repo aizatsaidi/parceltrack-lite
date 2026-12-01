@@ -67,10 +67,12 @@ CREATE TABLE status_history (
 );
 
 
--- Task 26: how far each Admin or seller has read their notifications
+-- Task 26: which rider updates each Admin or seller has read
 CREATE TABLE notification_reads (
 	user_id INTEGER NOT NULL, 
-	last_seen_id INTEGER NOT NULL, 
-	PRIMARY KEY (user_id), 
-	FOREIGN KEY(user_id) REFERENCES users (id)
+	history_id INTEGER NOT NULL, 
+	read_at DATETIME, 
+	PRIMARY KEY (user_id, history_id), 
+	FOREIGN KEY(user_id) REFERENCES users (id), 
+	FOREIGN KEY(history_id) REFERENCES status_history (id)
 );

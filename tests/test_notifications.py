@@ -154,10 +154,70 @@ def test_P3_count_check_returns_numbers_only(app):
     assert r.headers["Cache-Control"] == "no-store"
 
 
-def test_links_open_each_persons_own_page(app):
+def newest_id(client):
+    return count(client)["latest"]
+
+
+def test_tapping_a_notification_opens_each_persons_own_page(app):
     ali_goes_out_for_delivery(app)
-    assert b'href="/admin/parcels/3"' in browser(app, ADMIN).get("/notifications").data
-    assert b'href="/seller/parcels/3"' in browser(app, SELLER).get("/notifications").data
+    admin, seller = browser(app, ADMIN), browser(app, SELLER)
+    n = newest_id(admin)
+    assert admin.post(f"/notifications/{n}/open").headers["Location"].endswith("/admin/parcels/3")
+    assert seller.post(f"/notifications/{n}/open").headers["Location"].endswith("/seller/parcels/3")
+
+
+def test_tapping_a_notification_marks_only_that_one_as_read(app):
+    ali_goes_out_for_delivery(app)
+    admin, seller = browser(app, ADMIN), browser(app, SELLER)
+    n = newest_id(admin)
+    admin.post(f"/notifications/{n}/open")
+    assert count(admin)["unread"] == SEEDED_UPDATES            # the other 3 are still unread
+    assert count(seller)["unread"] == SEEDED_UPDATES + 1       # each person reads for themselves
+    admin.post(f"/notifications/{n}/open")                     # tapping again (or a double tap) is fine
+    assert count(admin)["unread"] == SEEDED_UPDATES
+    page = admin.get("/notifications").data.decode()
+    assert page.count('class="latest-tag">New') == SEEDED_UPDATES
+
+
+def test_P1_cannot_open_someone_elses_notification(app):
+    ali_goes_out_for_delivery(app)
+    n = newest_id(browser(app, ADMIN))
+    other = browser(app, OTHER_SELLER)
+    assert other.post(f"/notifications/{n}/open").status_code == 404     # another seller's parcel
+    assert other.post("/notifications/999999/open").status_code == 404   # doesn't exist: same answer
+    assert browser(app, ADMIN).post("/notifications/1/open").status_code == 404   # a registration row
+    assert browser(app, ALI).post(f"/notifications/{n}/open").status_code == 403
+
+
+def test_P5_blocked_notification_open_is_logged(app, caplog):
+    with caplog.at_level("WARNING"):
+        browser(app, OTHER_SELLER).post("/notifications/999999/open")
+    assert any("Blocked notification open" in m for m in caplog.messages)
+
+
+def test_opening_a_notification_is_post_only(app):
+    admin = browser(app, ADMIN)
+    n = newest_id(admin)
+    assert admin.get(f"/notifications/{n}/open").status_code == 405
+    assert count(admin)["unread"] == SEEDED_UPDATES
+
+
+def test_opening_a_notification_needs_csrf_token(app):
+    app.config["WTF_CSRF_ENABLED"] = True
+    try:
+        c = app.test_client()
+        token = c.get("/login").data.decode().split('name="csrf_token" value="')[1].split('"')[0]
+        c.post("/login", data={"email": ADMIN[0], "password": ADMIN[1], "csrf_token": token})
+        assert c.post(f"/notifications/{newest_id(c)}/open").status_code == 400
+        assert count(c)["unread"] == SEEDED_UPDATES
+    finally:
+        app.config["WTF_CSRF_ENABLED"] = False
+
+
+def test_list_uses_forms_not_links_to_mark_read(app):
+    page = browser(app, ADMIN).get("/notifications").data.decode()
+    assert page.count('/open"') == SEEDED_UPDATES
+    assert page.count('name="csrf_token"') >= SEEDED_UPDATES
 
 
 def test_newest_first(app):
@@ -197,13 +257,12 @@ def test_updates_arriving_after_the_page_was_opened_stay_unread(app):
 def test_mark_read_ignores_odd_values(app, up_to):
     seller = browser(app, OTHER_SELLER)
     seller.post("/notifications/read", data={"up_to": up_to})
-    ali_goes_out_for_delivery(app)
-    from app import db
-    from app.models import NotificationRead, User
+    from app.models import NotificationRead
     with app.app_context():
-        uid = User.query.filter_by(email=OTHER_SELLER[0]).first().id
-        row = db.session.get(NotificationRead, uid)
-        assert row is None or row.last_seen_id == 0         # can't skip ahead past updates they can't see
+        assert NotificationRead.query.count() == 0           # nothing they can't see is marked
+    admin = browser(app, ADMIN)
+    admin.post("/notifications/read", data={"up_to": up_to})
+    assert count(admin)["unread"] == (0 if up_to == "999999" else SEEDED_UPDATES)
 
 
 def test_mark_read_needs_csrf_token(app):

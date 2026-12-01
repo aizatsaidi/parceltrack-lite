@@ -76,12 +76,13 @@ class LoginEvent(db.Model):
 
 
 class NotificationRead(db.Model):
-    """Task 26: how far each Admin or seller has read their notifications.
-    One row per user. Notifications themselves are not copied anywhere: they are read
-    straight from status_history, so there is no second copy of the audit log."""
+    """Task 26: which rider updates each Admin or seller has read. One row per person per
+    update they opened (or cleared with "Mark all as read"). The notifications themselves are
+    not copied anywhere: they are read straight from status_history (the audit log)."""
     __tablename__ = "notification_reads"
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), primary_key=True)
-    last_seen_id = db.Column(db.Integer, default=0, nullable=False)  # newest status_history id read
+    history_id = db.Column(db.Integer, db.ForeignKey("status_history.id"), primary_key=True)
+    read_at = db.Column(db.DateTime, default=utcnow)
 
 
 def record_status_change(parcel, new_status, user):
