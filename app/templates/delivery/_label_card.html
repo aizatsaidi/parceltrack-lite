@@ -10,7 +10,7 @@
     <span class="label-card-number mono">{{ parcel.tracking_no }}</span>
     <div class="label-card-foot">
       <span class="muted small">Scan the QR code with a phone camera, or the barcode with a scanner.</span>
-      <a class="button button-small" href="{{ url_for('delivery.parcel_label', parcel_id=parcel.id) }}" target="_blank" rel="noopener">{{ icon("list") }} Print label</a>
+      <a class="button button-small" href="{{ url_for('delivery.parcel_label', parcel_id=parcel.id) }}">{{ icon("list") }} Print label</a>
     </div>
   </div>
 </div>
