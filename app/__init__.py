@@ -97,6 +97,10 @@ def create_app():
     app.register_blueprint(parcels_bp)
     app.register_blueprint(delivery_bp)
 
+    # Task 26: bell with rider updates for the Admin and sellers (see notifications.py)
+    from .notifications import init_notifications
+    init_notifications(app)
+
     # Daily clean-up command for policy P3 (Task 16): flask --app app anonymise-old-parcels
     from .maintenance import register_commands
     register_commands(app)

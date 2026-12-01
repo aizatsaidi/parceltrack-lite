@@ -1,7 +1,9 @@
-/* ParcelTrack Lite: small interface helpers (no data, no network calls). */
+/* ParcelTrack Lite: small interface helpers. The only network call is the notification
+   check (Task 26), which asks our own server for two numbers. */
 (function () {
   "use strict";
   var root = document.documentElement;
+  root.classList.add("js");
 
   // Light / dark mode switch, remembered in this browser only.
   document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
@@ -69,5 +71,88 @@
         e.target.querySelectorAll("[data-password]").forEach(function (el) { el.type = "password"; });
       });
     }
+  });
+  // Task 26: notification bell for the Admin and sellers. Every 15 seconds we ask
+  // /notifications/count for two numbers: how many unread rider updates, and the newest
+  // update id. This check does not renew the login, so the 30-minute idle logout still works.
+  var bell = document.querySelector("[data-bell]");
+  if (bell) {
+    var badge = bell.querySelector("[data-bell-count]");
+    var pageLatest = parseInt(bell.getAttribute("data-latest"), 10) || 0;
+    var live = document.querySelector("[data-live-refresh]");
+    var lastUnread = badge && !badge.hidden ? parseInt(badge.textContent, 10) || 0 : 0;
+    var editing = false;   // someone has started filling in a form: never reload under them
+    document.addEventListener("input", function (e) { if (e.target.form) editing = true; });
+    document.addEventListener("change", function (e) { if (e.target.form) editing = true; });
+    var timer = null;
+
+    var show = function (unread) {
+      badge.textContent = unread > 99 ? "99+" : String(unread);
+      badge.hidden = unread === 0;
+      bell.setAttribute("aria-label", "Notifications, " + unread + " unread");
+      if (unread > lastUnread) {
+        bell.classList.remove("bell-ring");
+        void bell.offsetWidth;            // restart the animation
+        bell.classList.add("bell-ring");
+      }
+      lastUnread = unread;
+    };
+
+    var check = function () {
+      if (document.hidden) return;        // no checks while the tab is in the background
+      fetch(bell.getAttribute("data-count-url"), { credentials: "same-origin", cache: "no-store",
+                                                   headers: { "Accept": "application/json" } })
+        .then(function (r) {
+          if (!r.ok) { clearInterval(timer); return null; }   // logged out or not allowed: stop
+          return r.json();
+        })
+        .then(function (data) {
+          if (!data) return;
+          show(data.unread);
+          var typing = document.activeElement && document.activeElement.form;
+          if (live && data.latest > pageLatest && !editing && !typing) {
+            location.reload();             // a rider changed something on this page's data
+          }
+        })
+        .catch(function () { /* offline for a moment: try again next time */ });
+    };
+    timer = setInterval(check, 15000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) check(); });
+  }
+
+  // Task 26: "Scan with camera". As soon as a photo is taken, shrink it (phone photos can be
+  // over the 5 MB limit) and send the form. The server reads the code; the photo isn't saved.
+  document.querySelectorAll("[data-scan-camera]").forEach(function (form) {
+    var input = form.querySelector('input[type="file"]');
+    var busy = form.querySelector("[data-scan-busy]");
+    var send = function () {
+      if (busy) busy.hidden = false;
+      form.submit();
+    };
+    input.addEventListener("change", function () {
+      var file = input.files && input.files[0];
+      if (!file) return;
+      if (!window.DataTransfer || !window.URL || !/^image\//.test(file.type)) { send(); return; }
+      var img = new Image();
+      var url = URL.createObjectURL(file);
+      img.onload = function () {
+        var scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+        var canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.naturalWidth * scale);
+        canvas.height = Math.round(img.naturalHeight * scale);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        canvas.toBlob(function (blob) {
+          try {
+            var dt = new DataTransfer();
+            dt.items.add(new File([blob], "scan.jpg", { type: "image/jpeg" }));
+            input.files = dt.files;
+          } catch (e) { /* older browser: send the original photo */ }
+          send();
+        }, "image/jpeg", 0.88);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); send(); };
+      img.src = url;
+    });
   });
 })();

@@ -243,6 +243,20 @@ Check from any computer (should show `server: nginx` with no version, plus the s
 curl -sI https://YOUR-HOSTNAME/login
 ```
 
+### Notifications table (Task 26, once, BEFORE restarting)
+
+Task 26 adds one table, `notification_reads`. The app's MySQL user only has
+`SELECT, INSERT, UPDATE, DELETE` (least privilege), so it cannot create tables itself.
+Create it once as the MySQL root user **before** restarting the app:
+
+```bash
+sudo mysql parceltrack -e "CREATE TABLE IF NOT EXISTS notification_reads (user_id INTEGER NOT NULL, last_seen_id INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id), FOREIGN KEY(user_id) REFERENCES users (id));"
+```
+
+Task 26 also adds the `zxing-cpp` package (reads the code in a "Scan with camera" photo), so run
+the `pip install -r requirements.txt` line from the update steps. Laptops using the default SQLite
+file need nothing extra: the table is created automatically.
+
 ---
 
 ## 2. Daily clean-up of old personal data (Task 16, policy P3)

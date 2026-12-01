@@ -797,3 +797,38 @@ body { background: var(--mesh), var(--bg); background-attachment: fixed; }
   .label-page { background: #fff; padding: 0; min-height: 0; }
   .parcel-label { border-radius: 6px; box-shadow: none; break-inside: avoid; }
 }
+
+/* ---------- Task 26: notification bell, notification list, scan with camera ---------- */
+.bell { position: relative; }
+.bell-count { position: absolute; top: -5px; right: -5px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px;
+  background: var(--st-failed); color: #fff; font-size: .68rem; font-weight: 700; line-height: 19px; text-align: center;
+  box-shadow: 0 0 0 2px var(--surface, #fff); }
+.bell-count[hidden] { display: none; }
+.bell.bell-ring .icon { animation: bell-ring .9s ease-in-out 1; transform-origin: 50% 10%; }
+@keyframes bell-ring { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(14deg); } 40% { transform: rotate(-12deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-4deg); } }
+@media (prefers-reduced-motion: reduce) { .bell.bell-ring .icon { animation: none; } }
+
+.notif-list { list-style: none; margin: 0; padding: 0; }
+.notif { display: grid; grid-template-columns: 34px 1fr auto; gap: .8rem; align-items: center; padding: .85rem 1.25rem;
+  border-top: 1px solid var(--border); position: relative; }
+.notif:first-child { border-top: 0; }
+.notif .dot { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; }
+.notif .dot .icon { width: 16px; height: 16px; }
+.notif-body { display: flex; flex-direction: column; gap: .3rem; min-width: 0; }
+.notif-body::after { content: ""; position: absolute; inset: 0; }      /* whole row is the link */
+.notif-what { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; font-size: .9rem; }
+.notif-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-size: .78rem; color: var(--text-3); }
+.notif .notif-go { color: var(--text-3); width: 16px; height: 16px; }
+.notif:hover { background: color-mix(in srgb, var(--text) 4%, transparent); }
+.notif-unread { background: color-mix(in srgb, var(--primary) 7%, transparent); }
+.notif-unread::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--primary); }
+.notif-unread.notif-failed { background: color-mix(in srgb, var(--st-failed) 8%, transparent); }
+.notif-unread.notif-failed::before { background: var(--st-failed); }
+.notif-unread .notif-what { font-weight: 600; }
+
+.scan-camera { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: .75rem; }
+.scan-camera .scan-or { color: var(--text-3); font-size: .8rem; }
+.scan-camera label.button { cursor: pointer; }
+.visually-hidden-focusable-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.scan-camera:has(input[type=file]:focus-visible) label.button { box-shadow: 0 0 0 3px var(--ring); }
+.js .scan-camera [data-scan-send] { display: none; }

@@ -66,3 +66,11 @@ CREATE TABLE status_history (
 	FOREIGN KEY(changed_by) REFERENCES users (id)
 );
 
+
+-- Task 26: how far each Admin or seller has read their notifications
+CREATE TABLE notification_reads (
+	user_id INTEGER NOT NULL, 
+	last_seen_id INTEGER NOT NULL, 
+	PRIMARY KEY (user_id), 
+	FOREIGN KEY(user_id) REFERENCES users (id)
+);

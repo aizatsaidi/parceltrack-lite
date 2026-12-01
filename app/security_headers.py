@@ -46,7 +46,8 @@ def init_security_headers(app):
             "default-src 'self'",
             f"script-src 'self' 'nonce-{csp_nonce()}'",
             "style-src 'self' 'unsafe-inline'",
-            "img-src 'self' data:",
+            # blob: = a photo the user just took, shrunk in the browser before upload (Task 26)
+            "img-src 'self' data: blob:",
             "font-src 'self'",
             "connect-src 'self'",
             "object-src 'none'",

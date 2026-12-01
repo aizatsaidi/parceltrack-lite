@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, status_badge, waybill %}
+{% block title %}Notifications{% endblock %}
+{% block content_class %}content-narrow{% endblock %}
+{% block content %}
+{# Task 26: rider updates for the Admin (all parcels) or this seller (own parcels only, P1).
+   Tracking number, status, rider and time only: no recipient details (P3). #}
+<div class="page-head">
+  <div>
+    <h1>Notifications</h1>
+    <p>Updates from riders: picked up, delivered or failed. This page refreshes by itself when a new one arrives.</p>
+  </div>
+  {% if unread %}
+    <form method="post" action="{{ url_for('notifications.mark_read') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="up_to" value="{{ newest }}">
+      <button class="button button-secondary">{{ icon("check") }} Mark all as read</button>
+    </form>
+  {% endif %}
+</div>
+
+{% set DOT_ICONS = {"Out for Delivery": "truck", "Delivered": "check", "Failed": "x"} %}
+{% set WORDS = {"Out for Delivery": "picked up", "Delivered": "delivered", "Failed": "could not deliver"} %}
+<div class="card">
+  <div class="card-head">
+    <h2>{{ unread }} unread</h2>
+    <span class="count">Newest first{% if items|length >= 50 %} · last 50{% endif %}</span>
+  </div>
+  {% if items %}
+    <ul class="notif-list">
+      {% for n in items %}
+        <li class="notif {{ 'notif-unread' if n.unread }} notif-{{ n.status|lower|replace(' ', '-') }}">
+          <span class="dot dot-{{ n.status|lower|replace(' ', '-') }}">{{ icon(DOT_ICONS.get(n.status, "package")) }}</span>
+          <a class="notif-body text-reset text-decoration-none" href="{{ n.link }}">
+            <span class="notif-what">{{ n.rider }} {{ WORDS.get(n.status, n.status) }} {{ waybill(n.tracking_no, small=true) }}</span>
+            <span class="notif-meta">{{ status_badge(n.status) }} {{ n.when|myt('%d %b %Y, %H:%M') }}{% if n.unread %} <span class="latest-tag">New</span>{% endif %}</span>
+          </a>
+          {{ icon("chevron-right", "notif-go") }}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="empty">
+      <div class="chip-icon">{{ icon("bell") }}</div>
+      <strong>No rider updates yet.</strong>
+      You'll see one here when a rider picks up, delivers or fails to deliver {{ "a parcel" if current_user.role == "admin" else "one of your parcels" }}.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

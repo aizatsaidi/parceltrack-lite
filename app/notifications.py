@@ -1,0 +1,153 @@
+"""
+Task 26 - Notifications for rider updates  (owner: Aizat)
+
+When a rider marks a parcel Out for Delivery, Delivered or Failed, the Admin and the
+seller who sent the parcel see a bell with the number of unread updates.
+
+Where the notifications come from:
+  Nothing new is stored. Every rider update is already written to status_history
+  (the audit log, P5). A notification is simply a status_history row with one of the
+  three rider statuses. The only new table, notification_reads, remembers the newest
+  row each person has marked as read.
+
+Security design:
+  - P1 need-to-know: the Admin sees every parcel; a seller only sees updates for
+    parcels they registered (filtered in the database query, not in the page).
+    Riders and visitors have no notifications (403 / log in).
+  - P3: a notification shows the tracking number, the new status, the rider's name
+    and the time. Never the recipient's name, phone or address.
+  - Opening the list never changes anything. "Mark all as read" is a POST with the
+    CSRF token, like every other change in the app.
+  - The bell is updated by a small background check every 15 seconds
+    (GET /notifications/count). That check must not keep someone logged in forever,
+    so it does NOT renew the login cookie: the 30-minute idle logout (P1) still
+    happens if the person stops using the site.
+"""
+from flask import Blueprint, current_app, g, jsonify, redirect, render_template, request, url_for
+from flask.sessions import SecureCookieSessionInterface
+from flask_login import current_user
+from sqlalchemy import func
+
+from . import db
+from .models import NotificationRead, Parcel, StatusHistory, User
+from .security import role_required
+
+notifications_bp = Blueprint("notifications", __name__)
+
+RIDER_UPDATES = ("Out for Delivery", "Delivered", "Failed")
+WHO_GETS_NOTIFICATIONS = ("admin", "seller")
+LIST_LIMIT = 50
+
+
+# ---------- the background check must not renew the login cookie ----------
+
+class IdleSafeSessionInterface(SecureCookieSessionInterface):
+    """Normal Flask cookie sessions, except requests marked as background checks
+    never send a fresh cookie, so they can't stop the idle timeout."""
+
+    def should_set_cookie(self, app, session):
+        if g.get("background_check"):
+            return False
+        return super().should_set_cookie(app, session)
+
+
+# ---------- queries ----------
+
+def visible_updates(user):
+    """Rider updates this user may see (P1). Admin: all parcels. Seller: own parcels."""
+    query = StatusHistory.query.filter(StatusHistory.new_status.in_(RIDER_UPDATES))
+    if user.role == "seller":
+        query = query.join(Parcel, Parcel.id == StatusHistory.parcel_id).filter(
+            Parcel.seller_id == user.id)
+    elif user.role != "admin":
+        query = query.filter(db.false())
+    return query
+
+
+def last_seen_id(user):
+    row = db.session.get(NotificationRead, user.id)
+    return row.last_seen_id if row else 0
+
+
+def summary(user):
+    """Unread count and the newest update id (the page uses it to know when to refresh)."""
+    seen = last_seen_id(user)
+    query = visible_updates(user)
+    latest = query.with_entities(func.max(StatusHistory.id)).scalar() or 0
+    unread = query.filter(StatusHistory.id > seen).count()
+    return {"unread": unread, "latest": latest}
+
+
+def init_notifications(app):
+    app.session_interface = IdleSafeSessionInterface()
+    app.register_blueprint(notifications_bp)
+
+    @app.context_processor
+    def bell():
+        # Only for the people who get notifications; one small query per page.
+        if current_user.is_authenticated and current_user.role in WHO_GETS_NOTIFICATIONS:
+            return {"notif": summary(current_user)}
+        return {"notif": None}
+
+
+# ---------- pages ----------
+
+@notifications_bp.route("/notifications")
+@role_required(*WHO_GETS_NOTIFICATIONS)
+def notification_list():
+    """Newest first. Opening this page does not mark anything as read."""
+    seen = last_seen_id(current_user)
+    rows = (visible_updates(current_user)
+            .join(User, User.id == StatusHistory.changed_by)
+            .with_entities(StatusHistory, User.name)
+            .order_by(StatusHistory.id.desc())
+            .limit(LIST_LIMIT).all())
+    items = []
+    for entry, rider_name in rows:
+        parcel = entry.parcel
+        if current_user.role == "admin":
+            link = url_for("delivery.admin_parcel_detail", parcel_id=parcel.id)
+        else:
+            link = url_for("parcels.parcel_detail", parcel_id=parcel.id)
+        items.append({"id": entry.id, "tracking_no": parcel.tracking_no, "status": entry.new_status,
+                      "rider": rider_name, "when": entry.changed_at, "link": link,
+                      "unread": entry.id > seen})
+    newest = items[0]["id"] if items else 0
+    return render_template("notifications.html", items=items, newest=newest,
+                           unread=sum(1 for i in items if i["unread"]))
+
+
+@notifications_bp.route("/notifications/read", methods=["POST"])
+@role_required(*WHO_GETS_NOTIFICATIONS)
+def mark_read():
+    """Mark everything up to the newest update the person actually saw as read.
+    Updates that arrive while the page is open stay unread."""
+    try:
+        up_to = int(request.form.get("up_to", 0))
+    except ValueError:
+        up_to = 0
+    newest_allowed = (visible_updates(current_user)
+                      .with_entities(func.max(StatusHistory.id)).scalar() or 0)
+    up_to = max(0, min(up_to, newest_allowed))          # can't mark rows they can't see
+    row = db.session.get(NotificationRead, current_user.id)
+    if row is None:
+        row = NotificationRead(user_id=current_user.id, last_seen_id=0)
+        db.session.add(row)
+    row.last_seen_id = max(row.last_seen_id, up_to)       # never goes backwards
+    db.session.commit()
+    return redirect(url_for("notifications.notification_list"))
+
+
+@notifications_bp.route("/notifications/count")
+def unread_count():
+    """Background check used by the bell. Numbers only: no tracking numbers, no names."""
+    g.background_check = True
+    if not current_user.is_authenticated:
+        return jsonify(error="login"), 401
+    if current_user.role not in WHO_GETS_NOTIFICATIONS:
+        current_app.logger.warning("Blocked notification check: user %s (%s)",
+                                   current_user.id, current_user.role)
+        return jsonify(error="forbidden"), 403
+    response = jsonify(summary(current_user))
+    response.headers["Cache-Control"] = "no-store"
+    return response
