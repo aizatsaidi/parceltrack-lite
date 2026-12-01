@@ -1,6 +1,6 @@
 """
 ParcelTrack Lite - database tables (SHARED by the whole group).
-These five tables match the ERD on slide 5.
+These five tables match the ERD on slide 5, plus notification_reads (Task 26).
 """
 from datetime import datetime, timezone
 
@@ -73,6 +73,15 @@ class LoginEvent(db.Model):
     event = db.Column(db.String(30), nullable=False)  # login / failed_login / locked / logout
     ip_address = db.Column(db.String(45), nullable=True)
     created_at = db.Column(db.DateTime, default=utcnow)
+
+
+class NotificationRead(db.Model):
+    """Task 26: how far each Admin or seller has read their notifications.
+    One row per user. Notifications themselves are not copied anywhere: they are read
+    straight from status_history, so there is no second copy of the audit log."""
+    __tablename__ = "notification_reads"
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), primary_key=True)
+    last_seen_id = db.Column(db.Integer, default=0, nullable=False)  # newest status_history id read
 
 
 def record_status_change(parcel, new_status, user):

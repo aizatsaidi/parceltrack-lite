@@ -1,10 +1,25 @@
 {# Task 25: "Scan or type" box. A handheld barcode scanner types the number and presses Enter.
    GET only: it just opens a parcel, it never changes anything. #}
-<form class="card card-pad scan-box" method="get" action="{{ url_for('delivery.scan_box') }}" role="search">
-  <label for="scan-tracking-no" class="scan-label">{{ icon("search") }} Scan or type a tracking number</label>
-  <div class="inline-form">
-    <input class="input input-mono" id="scan-tracking-no" name="tracking_no" maxlength="20"
-           placeholder="RX-7KQ2M9XAP4" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
-    <button class="button">Open</button>
-  </div>
-</form>
+<div class="card card-pad scan-box">
+  <form method="get" action="{{ url_for('delivery.scan_box') }}" role="search">
+    <label for="scan-tracking-no" class="scan-label">{{ icon("search") }} Scan or type a tracking number</label>
+    <div class="inline-form">
+      <input class="input input-mono" id="scan-tracking-no" name="tracking_no" maxlength="20"
+             placeholder="RX-7KQ2M9XAP4" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+      <button class="button">Open</button>
+    </div>
+  </form>
+  {# Task 26: "Scan with camera". On a phone this opens the back camera; the photo is sent
+     with the CSRF token, read on the server and never saved. app.js shrinks big photos first
+     and sends the form as soon as a photo is taken. #}
+  <form class="scan-camera" method="post" action="{{ url_for('delivery.scan_photo') }}"
+        enctype="multipart/form-data" data-scan-camera>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <span class="scan-or">or</span>
+    <label class="button button-secondary" for="scan-photo">{{ icon("camera") }} Scan with camera</label>
+    <input class="visually-hidden-focusable-input" type="file" id="scan-photo" name="photo"
+           accept="image/*" capture="environment" required>
+    <button class="button button-small button-ghost" data-scan-send>Read photo</button>
+    <span class="scan-busy small muted" data-scan-busy hidden>Reading the code…</span>
+  </form>
+</div>

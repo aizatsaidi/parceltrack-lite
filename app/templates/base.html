@@ -23,6 +23,9 @@
 </head>
 <body>
 {% set here = request.endpoint or "" %}
+{# Task 26: pages that reload by themselves when a rider updates a parcel (Admin and seller) #}
+{% set LIVE_PAGES = ("delivery.assign", "delivery.admin_parcels", "delivery.admin_parcel_detail",
+                     "parcels.my_parcels", "parcels.parcel_detail", "notifications.notification_list") %}
 
 {% macro flashes() %}
   {% with messages = get_flashed_messages(with_categories=true) %}
@@ -91,9 +94,20 @@
         <div class="greeting" data-greeting data-name="{{ current_user.name }}">Hello, {{ current_user.name }}</div>
         <div class="date" data-today></div>
       </div>
-      <div class="topbar-actions">{% block topbar_actions %}{% endblock %}</div>
+      <div class="topbar-actions">
+        {% block topbar_actions %}{% endblock %}
+        {% if notif is not none %}
+          {# Task 26: bell for the Admin and sellers. The number is updated every 15 seconds by app.js #}
+          <a class="button button-secondary button-icon bell" href="{{ url_for('notifications.notification_list') }}"
+             data-bell data-count-url="{{ url_for('notifications.unread_count') }}" data-latest="{{ notif.latest }}"
+             {% if here == 'notifications.notification_list' %}aria-current="page"{% endif %}
+             aria-label="Notifications, {{ notif.unread }} unread" title="Notifications">
+            {{ icon("bell") }}<span class="bell-count" data-bell-count {% if not notif.unread %}hidden{% endif %}>{{ notif.unread if notif.unread < 100 else "99+" }}</span>
+          </a>
+        {% endif %}
+      </div>
     </header>
-    <main class="content {% block content_class %}{% endblock %}">
+    <main class="content {% block content_class %}{% endblock %}" {% if here in LIVE_PAGES and notif is not none %}data-live-refresh{% endif %}>
       {{ flashes() }}
       {% block content %}{% endblock %}
     </main>
