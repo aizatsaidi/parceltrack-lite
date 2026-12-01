@@ -1,0 +1,48 @@
+{% from "_macros.html" import icon %}
+<!doctype html>
+{# Task 25: printable parcel label. Always light, so it prints in black on white. #}
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Label {{ parcel.tracking_no }} | RapidExpress</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="any">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link href="{{ url_for('static', filename='css/app.css') }}" rel="stylesheet">
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body class="label-page">
+  <div class="label-actions no-print">
+    <a class="button button-secondary" href="{{ back }}">{{ icon("arrow-left") }} Back to parcel</a>
+    <button class="button" type="button" data-print>Print label</button>
+  </div>
+
+  {# Only the tracking link and number are on the label: no recipient details (P3) #}
+  <main class="parcel-label" aria-label="Parcel label {{ parcel.tracking_no }}">
+    <header class="label-head">
+      <span class="brand-mark">{{ icon("package") }}</span>
+      <span><strong>RapidExpress</strong><small>ParcelTrack</small></span>
+    </header>
+
+    <div class="label-qr">
+      <img src="{{ url_for('delivery.parcel_qr', parcel_id=parcel.id) }}" width="220" height="220"
+           alt="QR code that opens tracking for {{ parcel.tracking_no }}">
+      <p>Scan with your phone camera to track this parcel</p>
+    </div>
+
+    <div class="label-number">
+      <span class="k">Tracking number</span>
+      <span class="v mono">{{ parcel.tracking_no }}</span>
+    </div>
+
+    <img class="label-barcode" src="{{ url_for('delivery.parcel_barcode', parcel_id=parcel.id) }}"
+         alt="Barcode of {{ parcel.tracking_no }}">
+
+    <footer class="label-foot">
+      <span>{{ '%.2f'|format(parcel.weight_kg) }} kg · Registered {{ parcel.created_at|myt('%d %b %Y') }}</span>
+      {# Anti "fake sticker" hint: people can check the link really opens our site #}
+      <span>The QR code must open <strong>{{ request.host }}</strong> only</span>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{# Task 25: small label card on the seller, rider and Admin parcel pages.
+   The QR image is served only to people allowed to see this parcel. #}
+<div class="card card-pad label-card">
+  <img class="label-card-qr" src="{{ url_for('delivery.parcel_qr', parcel_id=parcel.id) }}" width="104" height="104"
+       alt="QR code for {{ parcel.tracking_no }}" loading="lazy">
+  <div>
+    <h2 class="card-title">{{ icon("search") }} Parcel label</h2>
+    <p class="muted small mb-2">Scan the QR code with a phone camera to open this parcel. Customers who scan it only see the delivery status.</p>
+    <a class="button button-small" href="{{ url_for('delivery.parcel_label', parcel_id=parcel.id) }}" target="_blank" rel="noopener">{{ icon("list") }} Print label</a>
+  </div>
+</div>

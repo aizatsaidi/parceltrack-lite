@@ -1,0 +1,10 @@
+{# Task 25: "Scan or type" box. A handheld barcode scanner types the number and presses Enter.
+   GET only: it just opens a parcel, it never changes anything. #}
+<form class="card card-pad scan-box" method="get" action="{{ url_for('delivery.scan_box') }}" role="search">
+  <label for="scan-tracking-no" class="scan-label">{{ icon("search") }} Scan or type a tracking number</label>
+  <div class="inline-form">
+    <input class="input input-mono" id="scan-tracking-no" name="tracking_no" maxlength="20"
+           placeholder="RX-7KQ2M9XAP4" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+    <button class="button">Open</button>
+  </div>
+</form>

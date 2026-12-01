@@ -10,6 +10,7 @@ Working now:
   - Protected link to view a delivery photo (Task 12)
   - Status timeline and photo on the rider page; Admin parcel list and parcel view;
     dashboard counts link to a filtered list (Task 14)
+  - Parcel labels with a QR code and barcode, smart scan link and "Scan or type" box (Task 25, labels.py)
 
 Security controls already in place:
   SR3.1  Only Admin can open the assign page and assign parcels (checked on the server)
@@ -263,3 +264,8 @@ def admin_parcel_detail(parcel_id):
                 "by": names.get(h.changed_by, "Unknown")} for h in history]
     return render_template("delivery/admin_parcel_detail.html", parcel=parcel,
                            changes=changes, photo=latest_photo(parcel.id))
+
+
+# Task 25: parcel labels (QR code, barcode, scan-to-open) live in labels.py and add their
+# routes to this same blueprint. Imported last because labels.py uses delivery_bp.
+from . import labels  # noqa: E402,F401

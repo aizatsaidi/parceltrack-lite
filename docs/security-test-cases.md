@@ -35,10 +35,11 @@ All records used in these tests are fake demo data; the tests use a temporary SQ
 Module 3 and policy P3 have **100 automated tests** in `tests/test_m3.py`, `tests/test_p3.py` and the
 `SR3` tests in `tests/test_security.py`. All data used is fake demo data from `app/seed.py`.
 
-**12 input types tested:** malicious file uploads, oversized files, fake or broken images, made-up
+**13 input types tested:** malicious file uploads, oversized files, fake or broken images, made-up
 status values, skipped or backward status steps, changed IDs in the URL, tampered form fields,
-missing CSRF tokens, scripts in stored text (XSS), path tricks (`../`), wrong-role access, and
-logged-out access.
+missing CSRF tokens, scripts in stored text (XSS), path tricks (`../`), wrong-role access,
+logged-out access, and scanned or typed tracking numbers (QR code, barcode, Scan box; Task 25,
+`tests/test_labels.py`).
 
 | ID | Attack or input | Steps | Expected result | Actual result | Pass/fail | Owner |
 |---|---|---|---|---|---|---|
@@ -65,6 +66,12 @@ logged-out access.
 | M3-21 | `/admin/parcels?status=' OR '1'='1` | Run test_unknown_status_filter_is_ignored_safely with fake data; inspect the response and persisted state. | Unknown status ignored safely (redirect to the full list); ORM query only | Pass (`test_unknown_status_filter_is_ignored_safely`) | PASS | Aizat |
 | M3-22 | Admin dashboard and parcel list | Run test_SR3_7_dashboard_has_no_personal_data, test_SR3_7_parcel_list_has_no_personal_data with fake data; inspect the response and persisted state. | Counts and tracking numbers only: no recipient names, phones or addresses (P3) | Pass (`test_SR3_7_dashboard_has_no_personal_data`, `test_SR3_7_parcel_list_has_no_personal_data`) | PASS | Aizat |
 | M3-23 | Valid status changes | Run test_SR3_3_valid_route_is_logged_with_rider_and_time, test_admin_parcel_page_shows_history_with_who_and_photo with fake data; inspect the response and persisted state. | Each change saved in `status_history` with rider ID and time (P5) | Pass (`test_SR3_3_valid_route_is_logged_with_rider_and_time`, `test_admin_parcel_page_shows_history_with_who_and_photo`) | PASS | Aizat |
+| M3-24 | Scan the parcel QR code (`/p/<tracking number>`) as a visitor, the owning seller, the assigned rider, the Admin, another rider and another seller | Run test_P1_smart_link_sends_each_person_to_the_right_page and test_P1_public_result_has_no_personal_data with fake data. | Owning seller, assigned rider and Admin open their own parcel page; everyone else only gets the public status page, with no recipient data (P1, P3) | Pass (`test_P1_smart_link_sends_each_person_to_the_right_page`, `test_P1_public_result_has_no_personal_data`) | PASS | Aizat |
+| M3-25 | `/p/<script>alert(1)<`, `' OR '1'='1`, `RX-DEMO9HN3QX'--`, `..%2f..%2fetc`, a 300-character value, lowercase and spaces | Run test_malformed_numbers_are_handled_safely and test_smart_link_accepts_lowercase_and_spaces for a visitor, a rider and the Admin. | No error page, no script, no personal data; only real `RX-` numbers are looked up | Pass (`test_malformed_numbers_are_handled_safely`, `test_smart_link_accepts_lowercase_and_spaces`) | PASS | Aizat |
+| M3-26 | Open `/p/...`, `/scan` and the label (also with `?new_status=Delivered` added), and send a status change by GET | Run test_scanning_never_changes_a_status and test_status_change_still_needs_post. | Opening a link or scanning never changes a status; status changes need POST with a CSRF token | Pass: status and history unchanged; GET to the status URL gives 405 (`test_scanning_never_changes_a_status`, `test_status_change_still_needs_post`) | PASS | Aizat |
+| M3-27 | Rider Ali types Siti's tracking number, an unknown number and a malformed value in the Scan box; a Seller and a visitor use `/scan` | Run test_rider_scan_box_same_message_for_other_and_unknown and test_P1_scan_box_is_for_riders_and_admin_only. | Same message "None of your deliveries has that tracking number." for all three, so numbers can't be probed; Seller 403; visitor sent to login | Pass (`test_rider_scan_box_same_message_for_other_and_unknown`, `test_P1_scan_box_is_for_riders_and_admin_only`) | PASS | Aizat |
+| M3-28 | Another rider or another seller opens a parcel's label, QR image or barcode image; a visitor opens the label | Run test_P1_label_and_images_blocked_for_others, test_P1_label_needs_login and test_P5_blocked_label_access_is_logged. | 403 for others (logged); visitor sent to login. The label shows no recipient name, phone or address (P3) | Pass (`test_P1_label_and_images_blocked_for_others`, `test_P1_label_needs_login`, `test_label_for_allowed_people_has_no_personal_data`) | PASS | Aizat |
+| M3-29 | 22 QR-link lookups in one minute from one visitor | Run test_smart_link_is_rate_limited. | The first 20 work; then HTTP 429, so the link can't be used to guess numbers | Pass (`test_smart_link_is_rate_limited`) | PASS | Aizat |
 
 ## Policy P3 test cases (personal data retention, group task led by Aizat)
 

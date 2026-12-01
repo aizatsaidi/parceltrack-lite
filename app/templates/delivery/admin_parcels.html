@@ -13,6 +13,8 @@
   </div>
 </div>
 
+{% include "delivery/_scan_box.html" %}
+
 <nav class="d-flex flex-wrap gap-2 mb-3" aria-label="Filter by status">
   <a class="button button-small {{ '' if not status else 'button-secondary' }}"
      href="{{ url_for('delivery.admin_parcels') }}" {% if not status %}aria-current="page"{% endif %}>All · {{ total }}</a>

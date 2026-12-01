@@ -10,6 +10,8 @@
   </div>
 </div>
 
+{% include "delivery/_scan_box.html" %}
+
 {% set n_todo = parcels|selectattr("status", "in", ["Assigned", "Out for Delivery"])|list|length %}
 {% set n_done = parcels|selectattr("status", "in", ["Delivered", "Failed"])|list|length %}
 {% if parcels %}

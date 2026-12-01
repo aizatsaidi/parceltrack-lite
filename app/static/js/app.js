@@ -32,6 +32,11 @@
   var d = document.querySelector("[data-today]");
   if (d) d.textContent = new Date().toLocaleDateString("en-MY", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
+  // "Print label" button on the parcel label page (Task 25).
+  document.querySelectorAll("[data-print]").forEach(function (btn) {
+    btn.addEventListener("click", function () { window.print(); });
+  });
+
   // Show / hide button on every password box. Added here (not inline in the
   // templates) so it works with the Content-Security-Policy. Before any form is
   // sent, passwords are switched back to hidden, so the browser never stores
